@@ -1,0 +1,13 @@
+// Power BI: Modeling > New measure, one at a time. Tables: fact_orders, users, experiment_results
+Orders = COUNTROWS(fact_orders)
+GMV = SUM(fact_orders[gmv])
+Net GMV = [GMV] - SUM(fact_orders[refunded])
+AOV = DIVIDE([GMV], [Orders])
+Margin per order = DIVIDE(SUM(fact_orders[margin]), [Orders])
+Total margin = SUM(fact_orders[margin])
+On-time % = AVERAGE(fact_orders[on_time])
+Repeat rate % = DIVIDE(COUNTROWS(FILTER(VALUES(fact_orders[customer_id]), CALCULATE(COUNTROWS(fact_orders)) >= 2)), DISTINCTCOUNT(fact_orders[customer_id]))
+Refund rate % = DIVIDE(SUM(fact_orders[refunded]), [GMV])
+Night share % = DIVIDE(CALCULATE([Orders], fact_orders[period] = "night"), [Orders])
+Night orders per user = DIVIDE(CALCULATE([Orders], fact_orders[period] = "night", fact_orders[since_launch] = TRUE()), COUNTROWS(users))
+Lift % = DIVIDE(CALCULATE([Night orders per user], users[experiment_group] = "free_delivery"), CALCULATE([Night orders per user], users[experiment_group] = "control")) - 1
